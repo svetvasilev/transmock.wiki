@@ -54,7 +54,7 @@ The easiest way to show this is by an example:
 
 On the figure below is shown a simple integration for the infamous PO submission, involving several different systems utilizing different transports, data formats and message exchange patterns.
 
-		![Getting started example]('Getting started_TransMockExample.png')
+		![Getting started example][Getting started_TransMockExample.png]
 
 In order to mock the reception of the first message that is received over an MSMQ queue in real life, define a step of type MockSendStep. This step emulates one way send from an imaginary system to a one-way BizTalk receive location. Make sure that you have set the correct mock endpoint URL and point to the correct file in the RequestPath property of the step. For convinience when setting the URL property value use the properties from the generated helper class _<My BizTalk Solution Name>MockAddresses_, where each property has the name of the corresponding receive location or send port that has been mocked. This class is to be found under the Deployment folder under the VS solutions root and should be added manually (for now) to your Test project. Setting the URL property is demonstrated with an example below:
     For simplicity let's assume that our receive location is called _ReceivePO{"_"}ERP{"_"}MSMQ_ and that the BizTalk solution is called _OrderProcess_. In order to set the correct mock endpoint URL then we simply write:
