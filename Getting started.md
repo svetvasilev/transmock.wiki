@@ -7,13 +7,13 @@ This guide is based on the assumption that BTDF is utilized for deployment purpo
 
 2. In your BizTalk project navigate to the PortBindingsMaster.xml file and tag all the receive locations and send port primary transports with the commented syntax for mocking as shown below:
 
-{{
+```xml
                                   <!-- <Mock /> -->
-}}
+```
 
 Make sure that you have placed the tag right **under** the ReceiveLocation tags or SendPort tags respectively as shown in the snippet below:
 
-{{
+```xml
              .....
              <SendPort Name="SomeSendPort" IsStatic="True" ... >
                  <!-- <Mock /> -->
@@ -21,28 +21,28 @@ Make sure that you have placed the tag right **under** the ReceiveLocation tags 
                  <ReceiveLocation Name="SomeReceiveLocation">
                      <!-- <Mock /> -->
              .....                                  
-}}
+```
 
 **NOTE:** For mocking send ports this is a breaking change in syntax since version 0.9.7. Prior to this version the Mock tag was placed under the PrimaryTransport tag for send ports. If you have used TransMock already you have to update the bindings file to match this requirement.
 
 3. In your BTDFproj file add the following code:
 
-{{
+```xml
              .....
              <Import Project="..\packages\TransMock.Framework.1.x.x\BTDF\TransMock.targets" />
              ......
-}}
+```
 
 Where 1.x.x denotes the current version of the TransMock.Framework package installed from NuGet.
 Make sure that this Import statement is placed at the very end of the .btdfproj file, just prior to the closing Project tag. This will ensure that the Mockifier would be invoked at the correct point in time so that the bindings file with the already mocked endpoints would be imported to the BizTalk application in order to allow for the mocking to funciton properly. At the same time this will ensure that any already existing overrides of the CustomDeployTarget target will be executed as well.
 
 **For testing BizTalk 2010 integrations only** - make sure that you add the following line to a PropertyGroup section in the btdfproj file:
 
-{{
+```xml
              .....
              <BTSVersion>2010</BTSVersion>
              ......
-}}
+```
 
 This property is defined in the TransMock.targets file and is used to indicate which version of BizTalk Server is being tested. The default value is 2013 which is applicable for versions 2013 and above. Hence there is no need to define a value for this property for testing solutions targeting these versions. The version of the BizTalk server is used as an input parameter for the Mockifier so that it generates the correct mock adapter configuration accordingly due to a difference in the syntax for the bindings file between versions 2010 and 2013 and up.
 
@@ -61,13 +61,13 @@ At the figure below is shown a simple integration for the infamous PO submission
 In order to mock the reception of the first message that is received over an MSMQ queue in real life, define a step of type MockSendStep. This step emulates one way send from an imaginary system to a one-way BizTalk receive location. Make sure that you have set the correct mock endpoint URL and point to the correct file in the RequestPath property of the step. For convinience when setting the URL property value use the properties from the generated helper class _<My BizTalk Solution Name>MockAddresses_, where each property has the name of the corresponding receive location or send port that has been mocked. This class is to be found under the Deployment folder under the VS solutions root and should be added manually (for now) to your Test project. Setting the URL property is demonstrated with an example below:
     For simplicity let's assume that our receive location is called _ReceivePO{"_"}ERP{"_"}MSMQ_ and that the BizTalk solution is called _OrderProcess_. In order to set the correct mock endpoint URL then we simply write:
 
-{{ 
+```cs 
 var sendPOstep = new MockSendStep(){
     ....
     URL = OrderProcessMockAddresses.ReceivePO_ERP_MSMQ
     ....
 };
-}}
+```
  
 Then it is time to mock the web service that receives a request from and sends a response back to BizTalk server. Mocking this service is achieved by utilizing the MockRequestResponseStep step type. This step should have values set for the URL and ResponsePath properties. The URL value is set the same way as the example above - just remember to use the property named as the corresponding send port.
 
