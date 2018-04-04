@@ -1,5 +1,5 @@
 # Getting started
-This is the essential guide for getting started using TransMock. For more detailed guide based on a real-world integration please visit the blog post [here](url_http___bizzitalk.blogspot.com_2015_01_testing-real-world-biztalk-integration.html). It is still recommended to read this Getting started guide before continuing to the blog post.
+This is the essential guide for getting started using TransMock. For more detailed guide based on a real-world integration please visit the blog post [here](https://bizzitalk.blogspot.com/2015/01/testing-real-world-biztalk-integration.html). It is however still recommended to read this Getting started guide before continuing to the blog post.
 
 This guide is based on the assumption that BTDF is utilized for deployment purposes. A guide for conventional BizTalk deployment is coming soon.
 
@@ -53,7 +53,7 @@ This property is defined in the TransMock.targets file and is used to indicate w
 
 4. Now it is time to deploy the project by executing the btdfproj file. This is an important step which will ensure that the Mockifier is executed. As a result of this a helper class with the mocked addresses will be created. The default name of this class is _<My BizTalk Solution Name>MockAddresses_ and it is stored under the Deployment folder of your BizTalk solution. If you would like to change the placement of this file please look at the article about [Customizing MockAddresses class](Customizing-MockAddresses-class.md)
 
-5. In your Test project create a BizUnit test by utilizing the appropriate Mock* steps defined in the TransMock.Integration.BizUnit namespace. 
+5. In your IntegrationTests project create a BizUnit test by utilizing the appropriate Mock* steps defined in the TransMock.Integration.BizUnit namespace. 
 
 The easiest way to show this is by an example:
 
@@ -61,7 +61,7 @@ On the figure below is shown a simple integration for the infamous PO submission
 
 ![Getting started example](https://raw.githubusercontent.com/wiki/svetvasilev/transmock/Getting%20started_TransMockExample.png)
 
-In order to mock the reception of the first message that is received over an MSMQ queue in real life, define a step of type MockSendStep. This step emulates one way send from an imaginary system to a one-way receive location in BizTalk. Make sure that you have set the correct mock endpoint URL and point to the correct file in the RequestPath property of the step. For convenience when setting the URL property value use the properties from the generated helper class _<My BizTalk Solution Name>MockAddresses_, where each property has the name of the corresponding receive location or send port that has been mocked. This class is to be found under the Deployment folder under the VS solutions root and should be added manually (for now) to your IntegrationTests project. Setting the URL property is demonstrated with an example below:
+In order to mock the reception of the first message that is received over an MSMQ queue in real life, define a step of type _MockSendStep_. This step emulates one way send from an imaginary system to a one-way receive location in BizTalk. Make sure that you have set the correct mock endpoint URL and point to the correct file in the RequestPath property of the step. For convenience when setting the URL property value use the properties from the generated helper class _<My BizTalk Solution Name>MockAddresses_, where each property has the name of the corresponding receive location or send port that has been mocked. This class is to be found under the Deployment folder under the VS solutions root and should be added manually (for now) to your IntegrationTests project. Setting the URL property is demonstrated with an example below:
     For simplicity let's assume that our receive location is called _ReceivePO_ERP_MSMQ_ and that the BizTalk solution is called _OrderProcess_. This will result in having a helper class with name OrderProcessMockAdresses generated for us with a property called ReceivePO_ERP_MSMQ. In order to set the correct mock endpoint URL then we simply write:
 
 ```cs 
@@ -90,12 +90,14 @@ This will be more than sufficient to be able to refer the file within the test m
 Then it is time to mock the web service that receives a request from and sends a response back to BizTalk server. Mocking this service is achieved by utilizing the _MockRequestResponseStep_ test step. This step should have values set for the URL and ResponsePath properties. The URL value is set the same way as the example above - just remember to use the property named as the corresponding send port. Lets assume that this is a RESTFul service talking Json and the send port used for consuming it is called Send_Enquery_WMS_WebHTTP. The snippet below shows how the step will be configured:
 
 ```cs 
+...
 var receiveInventoryEnqueryStep = new MockRequestResponseStep(){   
     URL = OrderProcessMockAddresses.Send_Enquery_WMS_WebHTTP,
     ResponsePath = "WMSResponse_Success.json"   
 };
 
 test.ExecutionSteps.Add(receiveInventoryEnqueryStep);
+...
 ```
 
 Note that the file name referred in the ResponsePath should also be added as a deployment item as shown above.
@@ -103,12 +105,14 @@ Note that the file name referred in the ResponsePath should also be added as a d
 Finally we mock the sending of a flat file over FTP to the trading party's mainframe with the help of the _MockReceiveStep_ test step. Lets assume that the send port is using the SFTP adapter and is called Send_PO_ExternalSupplier1_SFTP, and that the PO is represented as a flat file in ISO-8859-1 encoding. The snippet bellow depicts how this step will be set:
 
 ```cs 
+...
 var sendPOToExternalPartyStep = new MockReceiveStep(){    
     URL = OrderProcessMockAddresses.Send_PO_ExternalSupplier1_SFTP,
     Encoding = "ISO-8859-1"
 };
 
 test.ExecutionSteps.Add(sendPOToExternalPartyStep);
+...
 ```
 
 The result of the above operations is shown in the picture below:
