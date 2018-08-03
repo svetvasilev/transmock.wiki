@@ -1,6 +1,6 @@
 ## BTS properties
 
-The namespace prefix for these properties is BTS.
+The namespace prefix for these properties is **BTS**.
 
 The following properties are available under this namespace:
 
