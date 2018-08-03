@@ -1,4 +1,4 @@
-## BTS properties
+## BizTalk server system properties
 
 The namespace prefix for these properties is **BTS**.
 
