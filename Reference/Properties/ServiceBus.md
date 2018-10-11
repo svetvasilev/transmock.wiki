@@ -4,7 +4,7 @@ The namespace prefix for these properties is ServiceBus.
 
 The following properties are available under this namespace:
 
-   || Property name || Description ||
+   | Property name | Description |
    | --- | --- |
    | CustomBrokeredMessagePropertyNamespace | |
    | ContentType | |
